@@ -4,7 +4,7 @@ local M = {
 }
 
 function M.config()
-	-- === Replaced with Kitty sessions ===
+	-- === Replaced with Rex sessions ===
 	-- local function map(mode, key, command)
 	-- 	vim.keymap.set(mode, key, command, { noremap = true, silent = true })
 	-- end

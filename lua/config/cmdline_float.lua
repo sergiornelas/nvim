@@ -67,7 +67,7 @@ api.nvim_create_autocmd("CmdlineEnter", {
 	group = group,
 	callback = function()
 		-- Float only once the cmdline waits for the user: typeahead still pending means
-		-- the keys come from a terminal-sent sequence (kitty writing ":ClaudeCode\r") or
+		-- the keys come from a terminal-sent sequence (the terminal writing ":ClaudeCode\r") or
 		-- a mapping. Visual mode and counts also stuff "'<,'>" / ".,.+N" as typeahead,
 		-- so the decision is deferred to CmdlineChanged until it is consumed.
 		if vim.v.event.cmdlevel == 1 then

@@ -38,7 +38,6 @@ NVIM_APPNAME=sergiornelas/nvim/ nvim
 ### ai
 
 + [supermaven-inc/supermaven-nvim](https://dotfyle.com/plugins/supermaven-inc/supermaven-nvim)
-+ [nickjvandyke/opencode.nvim](https://dotfyle.com/plugins/nickjvandyke/opencode.nvim)
 + [coder/claudecode.nvim](https://dotfyle.com/plugins/coder/claudecode.nvim)
 
 ### animation

@@ -17,7 +17,6 @@ return {
 			"javascript",
 			"json",
 			"jsx",
-			"kitty",
 			"lua",
 			"markdown",
 			"markdown_inline",

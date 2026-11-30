@@ -1,7 +1,6 @@
 -- LSP progress → terminal progress bar (OSC 9;4)
--- Note: kitty clears progress after 60s without updates, and 5s after reaching 100%
--- (Progress.clear_timeout / finished_clear_timeout in kitty/progress.py)
--- We clear it ourselves after 1.5s because kitty's 5s feels too slow
+-- Note: some terminals clear progress on their own a few seconds after reaching 100%
+-- We clear it ourselves after 1.5s because waiting for the terminal feels too slow
 -- https://www.reddit.com/r/neovim/comments/1sacc91/ghostty_progress_bar_in_neovim_012_with/
 -- https://www.reddit.com/r/neovim/comments/1rcvliq/comment/o73wdkc/
 -- https://github.com/crisecheverria/dotfiles/blob/56929fdb0645cd3e715a72a5fbde410434a9d95b/.config/nvimless/lua/tools/lsp.lua

@@ -4,7 +4,6 @@ return {
 	event = "VeryLazy",
 	opts = {
 		pack = "material",
-		backend = "kitty",
 		integrations = {
 			mini_files = true,
 			snacks_picker = true,

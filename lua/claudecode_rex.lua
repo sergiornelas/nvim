@@ -3,10 +3,14 @@
 -- paneles vive en acciones de Rex (rex/claude.lua); aquí solo se llaman con
 -- `rex do -b $REX_BLOCK <acción>`, así que ctx.block_id es el bloque de este nvim.
 --
--- Lo carga plugins/claudecode.lua cuando nvim corre dentro de Rex ($REX_BLOCK);
--- fuera de Rex sigue el provider de kitty.
+-- Es el único provider que usa plugins/claudecode.lua. Fuera de Rex (sin
+-- $REX_BLOCK) no hace nada: solo avisa al intentar abrir Claude.
 
 local M = {}
+
+local function in_rex()
+	return vim.env.REX_BLOCK ~= nil
+end
 
 -- El bloque de Claude que lanzó este nvim. Si nvim se reinicia, se pierde: el
 -- Claude que quede en la pestaña es un huérfano (ver claude_launch).
@@ -69,6 +73,10 @@ local function paste_draft(block_id, text, attempts)
 end
 
 local function launch(cmd_string, env_table)
+	if not in_rex() then
+		vim.notify("claudecode: requiere correr dentro de Rex", vim.log.levels.WARN)
+		return
+	end
 	local env = env_table and next(env_table) and env_table or vim.empty_dict()
 	local r = rex_do("claude_launch", {
 		cmd = cmd_string,
@@ -134,6 +142,9 @@ M.provider = {
 }
 
 function M.setup_autocmds()
+	if not in_rex() then
+		return
+	end
 	local augroup = vim.api.nvim_create_augroup("ClaudeCodeRex", { clear = true })
 
 	-- Al abrir un diff: foco a nvim y navegación de hunks en el buffer del diff.

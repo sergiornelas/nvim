@@ -126,7 +126,6 @@ bngarren/checkmate.nvim                                          pretty TODO mar
 
 danymat/neogen                                    comments on files for documentation
 potamides/pantran.nvim                                              google translator
-jghauser/kitty-runner.nvim                                   kitty commands from nvim
 smjonas/live-command.nvim              visual feedback for vim search/global commands
 tiagovla/scope.nvim                               workspace by tab (very interesting)
 LunarVim/bigfile.nvim             disables certain features if the opened file is big
