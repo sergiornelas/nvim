@@ -188,7 +188,7 @@ Last time revisited all these plugins
 ---
 
 <https://github.com/rockerBOO/awesome-neovim/commits/main/>
-Nov 20, 2026 (Add ~foosoft/boomer.nvim)
+Nov 29, 2026 (Add Christian-SC26/rex-theme.nvim)
 
 <https://dotfyle.com/neovim/plugins/new>
-bradley101/nvim-remote-ssh
+ga2631/csvsql.nvim

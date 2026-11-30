@@ -303,4 +303,12 @@ return {
 			transparent_background = true,
 		},
 	},
+	{
+		"bytebeast/winteriscoming.nvim",
+		lazy = false,
+		keys = lazy_map,
+		opts = {
+			transparent = true,
+		},
+	},
 }
