@@ -68,7 +68,5 @@ return {
 		config("marksman", {
 			on_attach = on_attach,
 		})
-
-		require("plugins.lsp.progress").setup()
 	end,
 }
