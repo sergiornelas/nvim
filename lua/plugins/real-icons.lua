@@ -4,6 +4,9 @@ return {
 	event = "VeryLazy",
 	opts = {
 		pack = "material",
+		-- Kitty graphics protocol (not the kitty terminal): Rex supports it, but "auto"
+		-- only detects Ghostty/Kitty and falls back to font icons
+		backend = "kitty",
 		integrations = {
 			mini_files = true,
 			snacks_picker = true,
