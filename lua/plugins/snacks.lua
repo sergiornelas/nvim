@@ -14,6 +14,7 @@ return {
 	opts = {
 		-- 3rd/image
 		image = {
+			enabled = false,
 			-- > brew install imagemagick
 			-- > brew info imagemagick
 			-- if pkgconf is missing:

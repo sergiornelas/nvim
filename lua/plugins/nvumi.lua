@@ -1,3 +1,4 @@
+-- brew install nikolaeu/numi/numi-cli
 return {
 	"josephburgess/nvumi",
 	keys = {

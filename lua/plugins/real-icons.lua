@@ -6,6 +6,7 @@ return {
 		pack = "material",
 		-- Kitty graphics protocol (not the kitty terminal): Rex supports it, but "auto"
 		-- only detects Ghostty/Kitty and falls back to font icons
+		-- Needs: brew install imagemagick
 		backend = "kitty",
 		integrations = {
 			mini_files = true,
