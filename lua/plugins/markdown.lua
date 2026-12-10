@@ -225,6 +225,9 @@ return {
 	{
 		"sammaji/markdown-preview.nvim",
 		cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
+		keys = {
+			{ "<leader>M", "<cmd>MarkdownPreviewToggle<cr>", desc = "Markdown preview toggle" },
+		},
 		ft = { "markdown" },
 		opts = {},
 	},

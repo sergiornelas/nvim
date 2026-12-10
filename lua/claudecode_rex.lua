@@ -8,6 +8,31 @@
 
 local M = {}
 
+local async = vim.async
+
+-- Serializa toda operación que lee o cambia claude_block (toggles rápidos, envíos,
+-- diffs): sin esto dos tareas podrían lanzar dos Claude. La cola es FIFO.
+local lock = async.semaphore(1)
+
+-- Corre fn como tarea top-level dentro del lock. Nunca llamar a run() esperando
+-- su resultado desde otra tarea que ya tenga el lock (deadlock).
+local function run(fn)
+	async
+		.run(function()
+			lock:with(fn)
+		end)
+		:detach()
+		:raise_on_error()
+end
+
+-- vim.system sin bloquear la UI. El on_exit llega en contexto fast y await no
+-- reprograma por sí solo, así que se vuelve al loop principal antes de seguir.
+local function system(argv)
+	local res = async.await(3, vim.system, argv, { text = true })
+	async.await(vim.schedule)
+	return res
+end
+
 local function in_rex()
 	return vim.env.REX_BLOCK ~= nil
 end
@@ -20,6 +45,9 @@ local launched_once = false
 local function rex_argv(action, args)
 	return {
 		"rex",
+		-- Un rex colgado retendría el lock: 3s en vez de los 10s por defecto.
+		"--timeout",
+		"3s",
 		"do",
 		"-b",
 		vim.env.REX_BLOCK,
@@ -30,9 +58,10 @@ local function rex_argv(action, args)
 	}
 end
 
--- Llama una acción y espera su resultado (tabla), o nil si falló.
+-- Llama una acción y espera su resultado (tabla), o nil si falló. Solo dentro de
+-- una tarea (run).
 local function rex_do(action, args)
-	local res = vim.system(rex_argv(action, args), { text = true }):wait()
+	local res = system(rex_argv(action, args))
 	if res.code ~= 0 then
 		return nil
 	end
@@ -58,18 +87,16 @@ local function show()
 	return false
 end
 
--- Pega el borrador rescatado del huérfano en cuanto el Claude nuevo está listo.
-local function paste_draft(block_id, text, attempts)
-	attempts = attempts or 0
-	vim.system(rex_argv("claude_paste", { block_id = block_id, text = text }), { text = true }, function(res)
-		local ok, out = pcall(vim.json.decode, res.stdout or "")
-		local r = ok and type(out) == "table" and out or {}
-		if not r.pasted and not r.gone and attempts < 20 then
-			vim.defer_fn(function()
-				paste_draft(block_id, text, attempts + 1)
-			end, 200)
+-- Pega text (sin enviarlo) en cuanto el input de Claude ("❯") está listo; antes
+-- de eso el paste se perdería. Hasta ~4s de reintentos.
+local function paste_when_ready(block_id, text)
+	for _ = 1, 20 do
+		local r = rex_do("claude_paste", { block_id = block_id, text = text }) or {}
+		if r.pasted or r.gone then
+			return
 		end
-	end)
+		async.sleep(200)
+	end
 end
 
 local function launch(cmd_string, env_table)
@@ -96,7 +123,8 @@ local function launch(cmd_string, env_table)
 	end
 	claude_block = r.block_id
 	if r.draft then
-		paste_draft(r.block_id, r.draft)
+		-- Dentro del lock: el borrador queda pegado antes que cualquier envío en cola.
+		paste_when_ready(r.block_id, r.draft)
 	end
 end
 
@@ -115,25 +143,33 @@ M.provider = {
 	setup = function() end,
 
 	open = function(cmd_string, env_table)
-		if not show() then
-			launch(cmd_string, env_table)
-		end
+		run(function()
+			if not show() then
+				launch(cmd_string, env_table)
+			end
+		end)
 	end,
 
-	close = close,
+	close = function()
+		run(close)
+	end,
 
 	simple_toggle = function(cmd_string, env_table)
-		if show() then
-			close()
-		else
-			launch(cmd_string, env_table)
-		end
+		run(function()
+			if show() then
+				close()
+			else
+				launch(cmd_string, env_table)
+			end
+		end)
 	end,
 
 	focus_toggle = function(cmd_string, env_table)
-		if not show() then
-			launch(cmd_string, env_table)
-		end
+		run(function()
+			if not show() then
+				launch(cmd_string, env_table)
+			end
+		end)
 	end,
 
 	get_active_bufnr = function()
@@ -172,7 +208,10 @@ function M.setup_autocmds()
 	vim.api.nvim_create_autocmd("User", {
 		group = augroup,
 		pattern = { "ClaudeCodeDiffClosed", "ClaudeCodeSendComplete" },
-		callback = show,
+		-- Sin return: un callback que devuelve true borra el autocmd.
+		callback = function()
+			run(show)
+		end,
 	})
 end
 
@@ -193,14 +232,16 @@ function M.hook_diff_resolution()
 			local result = original(tab_name, ...)
 			if was_pending then
 				vim.schedule(function()
-					-- Si queda otro diff pendiente (p. ej. uno nuevo reemplazó a este),
-					-- el foco se queda en nvim para responderlo.
-					for _, d in pairs(diff._get_active_diffs()) do
-						if d.status == "pending" then
-							return
+					run(function()
+						-- Si queda otro diff pendiente (p. ej. uno nuevo reemplazó a este),
+						-- el foco se queda en nvim para responderlo.
+						for _, d in pairs(diff._get_active_diffs()) do
+							if d.status == "pending" then
+								return
+							end
 						end
-					end
-					show()
+						show()
+					end)
 				end)
 			end
 			return result
@@ -209,21 +250,30 @@ function M.hook_diff_resolution()
 end
 
 -- g.: escribe el texto en el input de Claude y lo enfoca. Si no hay Claude, lo
--- abre y espera a que arranque.
-function M.send_text(text)
-	local function send()
-		if not claude_block then
-			return
-		end
-		rex_async({ "rex", "send", "-b", claude_block, text })
-		show()
-	end
-	if show() then
-		send()
-	else
+-- abre y lo pega en cuanto su input está listo.
+function M.send_text(text, retried)
+	local fresh = claude_block == nil
+	if fresh then
+		-- Fuera del lock: provider.open encola el launch, que corre antes que la
+		-- tarea de abajo (FIFO).
 		vim.cmd("ClaudeCode")
-		vim.defer_fn(send, 1000)
 	end
+	run(function()
+		if fresh then
+			if claude_block then
+				paste_when_ready(claude_block, text)
+				show()
+			end
+		elseif show() then
+			system({ "rex", "send", "-b", claude_block, text })
+		elseif not retried then
+			-- El bloque ya no existía (show() limpió claude_block): una vez por el
+			-- camino de launch.
+			vim.schedule(function()
+				M.send_text(text, true)
+			end)
+		end
+	end)
 end
 
 return M

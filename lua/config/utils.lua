@@ -165,29 +165,10 @@ function _G.markdown_headings_index()
 	})
 end
 
--- execute `pnpm run build && yalc push` command in the background if you are in hd-igniter project
-function _G.run_build()
-	vim.system({ "sh", "-c", "pnpm run build && yalc push" }, { detach = true }, function(obj)
-		vim.schedule(function()
-			if obj.code ~= 0 then
-				fn.jobstart({
-					"osascript",
-					"-e",
-					'display notification "Build failed" with title "HD Igniter"',
-				})
-			else
-				fn.jobstart({
-					"osascript",
-					"-e",
-					'display notification "Build + yalc OK" with title "HD Igniter"',
-				})
-			end
-		end)
-	end)
-end
-
 -- UI2: no more press Enter
 -- g< check the full message
+-- Neovim 0.13: cmd.height and msg.timeout moved to 'messagesopt' (maxheight / timeout)
+vim.o.messagesopt = "hit-enter,history:500,progress:c,maxheight:50,timeout:4000"
 require("vim._core.ui2").enable({
 	enable = true,
 	msg = { -- Options related to the message module.
@@ -196,15 +177,11 @@ require("vim._core.ui2").enable({
 		---@type string|table<string, 'cmd'|'msg'|'pager'> Default message target
 		---or table mapping |ui-messages| kinds and triggers to a target.
 		targets = "cmd",
-		cmd = { -- Options related to messages in the cmdline window.
-			height = 0.5, -- Maximum height while expanded for messages beyond 'cmdheight'.
-		},
 		dialog = { -- Options related to dialog window.
 			height = 0.5, -- Maximum height.
 		},
 		msg = { -- Options related to msg window.
 			height = 0.5, -- Maximum height.
-			timeout = 4000, -- Time a message is visible in the message window.
 		},
 		pager = { -- Options related to message window.
 			height = 0.5, -- Maximum height.

@@ -187,7 +187,7 @@ Last time revisited all these plugins
 ---
 
 <https://github.com/rockerBOO/awesome-neovim/commits/main/>
-Nov 29, 2026 (Add Christian-SC26/rex-theme.nvim)
+Dec 6, 2026 (Add cxwx/cxMathPreview.nvim)
 
 <https://dotfyle.com/neovim/plugins/new>
-ga2631/csvsql.nvim
+tariksucu/converter-studio.nvim
