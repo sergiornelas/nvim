@@ -1,7 +1,6 @@
 -- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
----@diagnostic disable-next-line: undefined-field
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
 	local lazyrepo = "https://github.com/folke/lazy.nvim.git"
 	local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
 	if vim.v.shell_error ~= 0 then
@@ -65,14 +64,16 @@ require("lazy").setup({
 	performance = {
 		rtp = {
 			disabled_plugins = {
-				-- Only files that actually exist in $VIMRUNTIME/plugin (Neovim 0.12).
+				-- Only files that actually exist in $VIMRUNTIME/plugin (Neovim 0.13).
 				-- lazy.nvim matches by filename, so legacy Vim entries are no-ops.
 				"gzip", -- edit .gz files in place
 				"matchit", -- extended % (packadd matchit); Snacks.words covers JSX/HTML tags
 				"netrwPlugin", -- :Explore (packadd netrw); mini.files replaces it
+				-- "dir" (0.13 native directory browser) is left enabled: mini.files removes its
+				-- nvim.dir autocmds itself (use_as_default_explorer)
 				"tarPlugin", -- browse .tar archives
 				"tutor", -- :Tutor
-				"zipPlugin", -- browse .zip archives
+				"zip", -- browse .zip archives (0.13: zip.lua built on the dir browser; was zipPlugin.vim)
 				-- If lazy.nvim is ever dropped for vim.pack, this table goes away
 				-- (lazy sets loadplugins = false and re-implements the loader).
 				-- The native equivalent is guard variables set in init.lua:
@@ -80,7 +81,7 @@ require("lazy").setup({
 				--   vim.g.loaded_matchit = 1
 				--   vim.g.loaded_netrwPlugin = 1
 				--   vim.g.loaded_tarPlugin = 1
-				--   vim.g.loaded_zipPlugin = 1
+				--   vim.g.loaded_nvim_zip_plugin = true
 				--   vim.g.loaded_tutor_mode_plugin = 1 -- note: not loaded_tutor
 			},
 		},

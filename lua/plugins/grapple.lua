@@ -97,8 +97,7 @@ function M.config()
 				fallback = "cwd",
 				cache = { event = "DirChanged" },
 				resolver = function()
-					---@diagnostic disable-next-line: undefined-field
-					local root = vim.loop.cwd()
+					local root = vim.uv.cwd()
 					local id = string.format("%s:%s", root, "bookmarks")
 					local path = root
 					return id, path

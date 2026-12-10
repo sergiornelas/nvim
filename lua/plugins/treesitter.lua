@@ -42,7 +42,7 @@ return {
 
 			-- must run after the runtime ftplugin/indent files, otherwise they win
 			if vim.treesitter.query.get(lang, "indents") then
-				vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+				vim.bo[buf].indentexpr = require("nvim-treesitter").indentexpr -- 0.13: Lua function, no v:lua bridge
 			end
 		end
 

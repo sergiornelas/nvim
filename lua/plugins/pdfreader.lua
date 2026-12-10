@@ -37,7 +37,7 @@ return {
 		-- https://docs.rendercv.com/user_guide/yaml_input_structure/settings/
 
 		local OUTPUT_DIR = "rendercv_output"
-		local uv = vim.uv or vim.loop
+		local uv = vim.uv
 		local render_timer = nil
 
 		-- ─────────────────────────────────────────────────────────────
@@ -107,7 +107,6 @@ return {
 				render_timer = nil
 			end
 
-			---@diagnostic disable-next-line: undefined-field
 			render_timer = uv.new_timer()
 			render_timer:start(ms, 0, vim.schedule_wrap(fn))
 		end

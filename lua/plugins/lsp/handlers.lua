@@ -14,8 +14,6 @@ keymap("n", "<leader>lS", vim.diagnostic.setqflist)
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("UserLspConfig", {}),
 	callback = function(ev)
-		-- Enable completion triggered by <c-x><c-o>
-		vim.bo[ev.buf].omnifunc = "v:lua.vim.lsp.omnifunc"
 		local lsp = vim.lsp.buf
 		local opts = { buffer = ev.buf }
 		-- keymap("n", "", lsp.declaration, opts) -- not supported by any of the servers registered: (lua, ts)
@@ -41,11 +39,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({}))
 		end)
 		keymap({ "n", "x" }, "<leader>lt", function()
-			if vim.diagnostic.is_enabled() then
-				vim.diagnostic.enable(false)
-			else
-				vim.diagnostic.enable()
-			end
+			vim.diagnostic.enable(not vim.diagnostic.is_enabled())
 		end)
 	end,
 })

@@ -11,8 +11,6 @@ map("n", "<leader><leader>", "i<leader><esc>") --                adds a space
 map("n", "<leader>lo", "<cmd>lopen<cr>") --                      open loclist
 map("n", "<leader>q", "<cmd>copen<cr>") --                      open quickfix
 map("n", "<leader>x", "<cmd>lua toggle_boolean()<cr>") --      toggle boolean
--- this will not be useful in nvim 0.13:
-map("n", "gG", "<cmd>%y<cr>") --            	               yank full buffer
 map("n", "<leader><c-q>", "<cmd>qa!<cr>") -- 	              force exit neovim
 map({ "n", "x" }, "<c-w><c-u>", "<cmd>vnew<cr>") -- new buffer vertical split
 map("t", "<esc>", "<c-\\><c-n>") --               escape insert mode terminal
@@ -61,7 +59,7 @@ map({ "n", "x" }, "<c-w><c-;>", "<cmd>vertical resize -5<cr>") -- resize right
 
 vim.api.nvim_create_user_command("Google", function(o)
 	-- local escaped = require('socket.url').escape(o.args)
-	local escaped = vim.uri_encode(o.args)
+	local escaped = vim.uri.encode(o.args)
 	local url = ("https://www.google.com/search?q=%s"):format(escaped)
 	vim.ui.open(url)
 end, { nargs = 1, desc = "just google it" })
