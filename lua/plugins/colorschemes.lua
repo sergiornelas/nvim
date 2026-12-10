@@ -305,7 +305,13 @@ return {
 	},
 	{
 		"bytebeast/winteriscoming.nvim",
-		lazy = false,
+		keys = lazy_map,
+		opts = {
+			transparent = true,
+		},
+	},
+	{
+		"ryanjayleyva/kasumi.nvim",
 		keys = lazy_map,
 		opts = {
 			transparent = true,
