@@ -1,9 +1,5 @@
--- TODO: If user is in a different tab than claude code running, focusing in the window
--- with neovim session should be ignored. Only triggers that if we are currently in the same tab
--- where the claude code is running
-
--- Claude runs in a real Rex block (not a terminal buffer): provider, autocmds and
--- g. come from claudecode_rex.lua. Outside Rex it only shows a warning.
+-- Claude runs in a real Rex block through the plugin's "rex" provider. claudecode_rex.lua
+-- adds what the provider doesn't do: diff focus, hunk keys and g. on a closed Claude.
 local rex = require("claudecode_rex")
 
 rex.setup_autocmds()
@@ -14,19 +10,31 @@ return {
 	"coder/claudecode.nvim",
 	cmd = { "ClaudeCode", "ClaudeCodeAdd", "ClaudeCodeSend", "ClaudeCodeTreeAdd", "ClaudeCodeDiffDeny" },
 	enabled = true,
+	init = function()
+		-- Rex (server preview.23+) no longer sets REX_SESSION, but the rex provider requires it
+		-- and falls back to "native" without it. Any rex -s accepts a block ID instead.
+		if vim.env.REX_BLOCK and not vim.env.REX_SESSION then
+			vim.env.REX_SESSION = vim.env.REX_BLOCK
+		end
+	end,
 	opts = {
 		-- Hides the plugin's INFO messages (e.g. "keepalive timeout ... closing connection",
 		-- harmless: Claude Code reconnects on its own). WARN/ERROR still show up.
 		log_level = "warn",
+		-- Moves focus to Claude's pane after go/gl/gll.
+		focus_after_send = true,
 		terminal = {
-			provider = rex.provider,
+			-- Hiding detaches the block (Claude keeps running). Outside Rex: "native" with a warning.
+			provider = "rex",
+			split_side = "right",
+			split_width_percentage = 0.43,
 		},
 		-- Diff Integration
 		diff_opts = {
 			layout = "vertical", -- "vertical", "horizontal" or "unified"
 			auto_resize_terminal = false, -- Rex manages the pane width, not Neovim
 			open_in_new_tab = true,
-			keep_terminal_focus = false, -- If true, moves focus back to terminal after diff opens. [Doesn't work with my current custom provider].
+			keep_terminal_focus = false, -- If true, moves focus back to terminal after diff opens. [No effect with the rex provider: Claude isn't a Neovim window].
 			hide_terminal_in_new_tab = false,
 			-- on_new_file_reject = "keep_empty", -- "keep_empty" or "close_window"
 
@@ -39,6 +47,7 @@ return {
 		require("claudecode").setup(opts)
 		require("claudecode.selection").send_selection_update = function() end
 		rex.hook_diff_resolution()
+		rex.hook_fullscreen()
 	end,
 	keys = {
 		{ "g]", "<cmd>ClaudeCode --resume<cr>" }, -- (vim: :tselect on the tag under the cursor)
