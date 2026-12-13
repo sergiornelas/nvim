@@ -22,7 +22,7 @@ end
 -- El bloque de Claude que maneja el provider (el plugin lo guarda en un global
 -- para sobrevivir recargas), o nil.
 local function claude_block()
-	return (_G.claudecode_pane_handles or {}).rex
+	return (rawget(_G, "claudecode_pane_handles") or {}).rex
 end
 
 -- Tras open o simple_toggle del provider (focus_toggle y toggle pasan por ellos):
@@ -110,13 +110,14 @@ end
 
 -- El input de Claude ("❯") está en pantalla. Solo mira el final: lo de arriba
 -- puede ser scrollback.
+---@async
 local function input_ready(block)
 	local res = async.await(
 		3,
 		vim.system,
 		{ "rex", "--autostart=false", "block", "capture", "-s", block, "-b", block, "--trim" },
 		{ text = true }
-	)
+	) --[[@as vim.SystemCompleted]]
 	if res.code ~= 0 then
 		return nil -- el bloque ya no existe
 	end
@@ -124,33 +125,35 @@ local function input_ready(block)
 	return table.concat(lines, "\n", math.max(1, #lines - 15)):find("❯", 1, true) ~= nil
 end
 
+-- Espera (hasta ~4s) a que el input de Claude esté listo y escribe text sin enviarlo.
+---@async
+local function paste_when_ready(block, text)
+	for _ = 1, 20 do
+		local ready = input_ready(block)
+		if ready == nil then
+			return
+		end
+		if ready then
+			async.await(vim.schedule)
+			require("claudecode.terminal").send_to_terminal(text, { submit = false })
+			return
+		end
+		async.sleep(200)
+	end
+	async.await(vim.schedule)
+	vim.notify("claudecode: Claude no estuvo listo a tiempo para g.", vim.log.levels.WARN)
+end
+
 -- g.: escribe text en el input de Claude (sin enviarlo) y lo enfoca. Si Claude
 -- está cerrado lo abre, y espera a que su input esté listo: antes, el paste se
--- perdería. Hasta ~4s.
+-- perdería.
 function M.send_text(text)
 	focus_claude()
 	local block = claude_block()
 	if not block then
 		return
 	end
-	async
-		.run(function()
-			for _ = 1, 20 do
-				local ready = input_ready(block)
-				if ready == nil then
-					return
-				end
-				if ready then
-					async.await(vim.schedule)
-					require("claudecode.terminal").send_to_terminal(text, { submit = false })
-					return
-				end
-				async.sleep(200)
-			end
-			async.await(vim.schedule)
-			vim.notify("claudecode: Claude no estuvo listo a tiempo para g.", vim.log.levels.WARN)
-		end)
-		:raise_on_error()
+	async.run(paste_when_ready, block, text):raise_on_error()
 end
 
 return M

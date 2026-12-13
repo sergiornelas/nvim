@@ -1,10 +1,9 @@
-local o = vim.opt
+local o = vim.o
 
 o.clipboard = "unnamedplus" -- allows neovim to access the system clipboard
 o.conceallevel = 2 --          so that `` is visible in markdown files, useful for markdown files
 o.cursorline = true --         highlight the current line
 o.expandtab = true --          convert tabs to spaces (useful for markdown extraspaces)
-o.guicursor:append("a:blinkwait700-blinkon500-blinkoff500") -- blink the cursor in all modes (nvim sends a steady cursor by default)
 o.ignorecase = true --         ignore case in search patterns
 o.linebreak = true --          avoid wrapping a line in the middle of a word.
 o.number = true --             show lines number
@@ -28,3 +27,5 @@ o.timeoutlen = 500 --          controls how long neovim waits for the next key i
 o.undofile = true --           enable persistent undo
 o.winborder = "single" --      add borders to hover lsp (vscode breaks with this)
 o.wrap = false --              display lines as one long line
+
+vim.opt.guicursor:append("a:blinkwait700-blinkon500-blinkoff500") -- blink the cursor in all modes (nvim sends a steady cursor by default)
