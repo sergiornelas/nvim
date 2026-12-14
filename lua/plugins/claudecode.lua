@@ -10,13 +10,6 @@ return {
 	"coder/claudecode.nvim",
 	cmd = { "ClaudeCode", "ClaudeCodeAdd", "ClaudeCodeSend", "ClaudeCodeTreeAdd", "ClaudeCodeDiffDeny" },
 	enabled = true,
-	init = function()
-		-- Rex (server preview.23+) no longer sets REX_SESSION, but the rex provider requires it
-		-- and falls back to "native" without it. Any rex -s accepts a block ID instead.
-		if vim.env.REX_BLOCK and not vim.env.REX_SESSION then
-			vim.env.REX_SESSION = vim.env.REX_BLOCK
-		end
-	end,
 	opts = {
 		-- Hides the plugin's INFO messages (e.g. "keepalive timeout ... closing connection",
 		-- harmless: Claude Code reconnects on its own). WARN/ERROR still show up.
