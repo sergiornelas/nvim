@@ -25,6 +25,7 @@ return {
 		-- Names must be Mason package names
 		local ensure_installed = {
 			"css-lsp",
+			"eslint-lsp",
 			"html-lsp",
 			"json-lsp",
 			"lua-language-server",

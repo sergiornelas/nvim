@@ -18,6 +18,7 @@ return {
 				-- is expected some irregularities with windows whenever you execute :copen
 				preview = {
 					win_height = 25, -- height of preview window for horizontal layout, large value (999) perform preview window as full model
+					winblend = 0, -- default 12: with a transparent bg, text from the window behind bleeds through blank cells
 				},
 				func_map = {
 					open = "o", -- open the item under the cursor

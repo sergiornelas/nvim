@@ -47,7 +47,13 @@ vim.api.nvim_create_autocmd("LspAttach", {
 local M = {}
 
 M.on_attach = function(client, bufnr)
-	require("nvim-navic").attach(client, bufnr)
+	-- nvim-navic's first documentSymbol request uses the *current* buffer's URI
+	-- (make_text_document_params() without bufnr). on_attach runs scheduled, so after
+	-- a session restore the current buffer can be another file (e.g. ~/notes/main.md),
+	-- and tsc 7 (typescript-go) panics on non-TS files and dies. Run it in bufnr's context.
+	vim.api.nvim_buf_call(bufnr, function()
+		require("nvim-navic").attach(client, bufnr)
+	end)
 end
 
 return M

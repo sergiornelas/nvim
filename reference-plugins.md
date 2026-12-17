@@ -187,7 +187,7 @@ Last time revisited all these plugins
 ---
 
 <https://github.com/rockerBOO/awesome-neovim/commits/main/>
-Dec 6, 2026 (Add cxwx/cxMathPreview.nvim)
+Dec 13, 2026 (Remove 404 plugins)
 
 <https://dotfyle.com/neovim/plugins/new>
-tariksucu/converter-studio.nvim
+Ralpberry-Labs/neovim-starter-config

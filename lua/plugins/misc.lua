@@ -45,6 +45,20 @@ return {
 	-- https://www.reddit.com/r/neovim/comments/1wxmb3u/do_we_still_need_a_file_explorer_plugin_in_neovim/
 	-- https://www.youtube.com/watch?v=vzFKHAL89lc
 
+	-- https://www.reddit.com/r/neovim/comments/1yl08cl/neovim_013_with_justin_keyes_multicursor/
+
+	-- https://www.reddit.com/r/neovim/comments/1ylqu31/multicursor_programmatically_in_neovim_013/
+
+	-- https://www.youtube.com/watch?v=1qQlpeeY_FY
+
+	-- https://www.youtube.com/watch?v=pkjtJ2Bp1I4
+
+	-- https://www.youtube.com/watch?v=PGP2HxmF7_w&list=PLPX5OdWTLHQA&index=18
+
+	-- https://neovim.io/news/release-0.13/
+
+	-- =================
+
 	-- TODO:
 	-- https://github.com/emrearmagan/atlas.nvim
 	-- markdown checks: https://github.com/hamidi-dev/org-list.nvim
