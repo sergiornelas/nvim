@@ -23,6 +23,9 @@ return {
 		vim.api.nvim_create_autocmd("BufWritePre", {
 			pattern = "*",
 			callback = function(args)
+				if vim.g.skip_format_on_save then
+					return
+				end
 				require("conform").format({ bufnr = args.buf })
 			end,
 		})

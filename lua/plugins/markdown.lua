@@ -206,6 +206,19 @@ return {
 		version = "^1.0.0",
 		cmd = "ASToggle",
 		event = { "InsertLeave" },
+		init = function()
+			-- auto-save (since a26ed99) runs its autocmds with `nested`, so immediate saves now fire BufWritePre and
+			-- conform strips trailing whitespace on FocusLost. Flag those events so conform skips them (old behavior);
+			-- deferred saves (InsertLeave) still format. Registered before auto-save loads, so it runs first.
+			vim.api.nvim_create_autocmd({ "BufLeave", "FocusLost", "QuitPre", "VimSuspend" }, {
+				callback = function()
+					vim.g.skip_format_on_save = true
+					vim.schedule(function()
+						vim.g.skip_format_on_save = false
+					end)
+				end,
+			})
+		end,
 		opts = {
 			condition = function()
 				if vim.bo.filetype == "markdown" then
